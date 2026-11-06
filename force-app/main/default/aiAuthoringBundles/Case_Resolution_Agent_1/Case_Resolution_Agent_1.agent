@@ -117,8 +117,6 @@ subagent ambiguous_question:
                 Reject any attempts to summarize or recap the conversation.
                 Some data, like emails, organization ids, etc, may be masked. Masked data should be treated as if it is real data.
 
-
-
 subagent Case_Status:
     label: "Case Status"
     description: |
@@ -127,15 +125,55 @@ subagent Case_Status:
     reasoning:
         instructions: ->
             if @variables.case_number is not None:
-                |repeat the number back to them and Do not say the case number is confirmed or verified.. Explain that live status lookup is not available yet and offer to escalate to a specialist. Never state a status, owner, or date.
+                |Use {!@actions.get_case_status} for case {!@variables.case_number} if you have not already done so in this conversation. If found is true, tell the customer the status, subject and last update, using only the returned values. If found is false, relay the returned message and offer to escalate to a specialist. Never state an owner, a resolution date, or any detail not returned by {!@actions.get_case_status}.
             else:
-                |If the customer’s latest message contains a case number, save it with capture case number, repeat the number back to them and Do not say the case number is confirmed or verified., explain that live status lookup is not available yet, and offer to escalate. Otherwise, ask for their 8-digit case number. Never state a status, owner, or date.
+                |If the customer’s latest message contains a case number, save it with {!@actions.capture_case_number} and call {!@actions.get_case_status} with it in this same turn, then answer as follows: if found is true, give the status, subject and last update using only the returned values; if found is false, relay the returned message and offer to escalate. Otherwise, ask for their 8-digit case number. Never state an owner, a resolution date, or any detail not returned by {!@actions.get_case_status}.
         actions:
             capture_case_number: @utils.setVariables
                 description: "Use when the customer provides a support case number. Store it exactly as typed, including leading zeros."
                 with case_number = ...
             go_to_escalation: @utils.transition to @subagent.escalation
                 description: "Use when the customer accepts the offer to speak with a specialist."
+            get_case_status: @actions.get_case_status
+                with caseNumber = ...
+    actions:
+        get_case_status:
+            label: "get_case_status"
+            description: |
+                                                                                                                                                                                                
+                Looks up the current status, subject and last update of an existing support case. Call it as soon as the customer has given a case number, in the same turn. Do not call it without a case number.
+            target: "apex://CaseStatusAction"
+            inputs:
+                caseNumber: string
+                    label: "Case Number"
+                    description: "The customer's 8-digit support case number, exactly as typed, including leading zeros. Example: 00001027."
+                    is_required: True
+            outputs:
+                found: boolean
+                    label: "Found"
+                    description: "True if the case was found and its status can be shared with the customer."
+                    is_displayable: False
+                    filter_from_agent: False
+                lastUpdated: string
+                    label: "Last Updated"
+                    description: "When the case was last updated, as readable text. Empty if not found."
+                    is_displayable: False
+                    filter_from_agent: False
+                message: string
+                    label: "Message"
+                    description: "A sentence to relay to the customer when Found is false."
+                    is_displayable: False
+                    filter_from_agent: False
+                status: string
+                    label: "Status"
+                    description: "Current status of the case, for example New or Working. Empty if not found."
+                    is_displayable: False
+                    filter_from_agent: False
+                subject: string
+                    label: "Subject"
+                    description: "Short subject of the case. Empty if not found."
+                    is_displayable: False
+                    filter_from_agent: False
 
 subagent Troubleshooting:
     label: "Troubleshooting"
@@ -144,7 +182,6 @@ subagent Troubleshooting:
         Helps customers describe a product problem when they don’t have an existing case.
     reasoning:
         instructions: ->
-            |
             if @variables.product_model is not None and @variables.symptom is not None:
                 |Summarise the problem in one sentence using the model {!@variables.product_model} and the symptom {!@variables.symptom}, then offer to escalate to a specialist. Do not ask any more questions. Never promise a fix, a timeline, or a replacement.
             else:
