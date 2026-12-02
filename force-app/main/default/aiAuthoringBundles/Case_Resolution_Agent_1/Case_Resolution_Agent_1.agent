@@ -37,6 +37,10 @@ variables:
     symptom: mutable string
         description: "A short description of what goes wrong, for example \"reboots every 10 minutes\"."
         label: "symptom"
+    is_verified: mutable boolean = False
+        description: "True once the customer's identity has been verified in this conversation."
+        label: "is_verified"
+        visibility: "Internal"
 
 language:
     default_locale: "en_US"
@@ -124,7 +128,9 @@ subagent Case_Status:
         Handles questions about the status of an existing support case, including when the customer only sends a case number.
     reasoning:
         instructions: ->
-            if @variables.case_number is not None:
+            if @variables.is_verified == False:
+                |The customer is not verified yet. If they have not given a case number, ask for it and save it with capture_case_number. Then ask for the email address on the case. When they give it, use verify_customer with the case number and the email. If verification succeeds, confirm it and ask whether you should check the case status now. If it fails, say you could not verify them and offer to escalate. Never say you are checking or have checked the case. Never state any case detail.
+            else if @variables.case_number is not None:
                 |Use {!@actions.get_case_status} for case {!@variables.case_number} if you have not already done so in this conversation. If found is true, tell the customer the status, subject and last update, using only the returned values. If found is false, relay the returned message and offer to escalate to a specialist. Never state an owner, a resolution date, or any detail not returned by {!@actions.get_case_status}.
             else:
                 |If the customer’s latest message contains a case number, save it with {!@actions.capture_case_number} and call {!@actions.get_case_status} with it in this same turn, then answer as follows: if found is true, give the status, subject and last update using only the returned values; if found is false, relay the returned message and offer to escalate. Otherwise, ask for their 8-digit case number. Never state an owner, a resolution date, or any detail not returned by {!@actions.get_case_status}.
@@ -135,12 +141,17 @@ subagent Case_Status:
             go_to_escalation: @utils.transition to @subagent.escalation
                 description: "Use when the customer accepts the offer to speak with a specialist."
             get_case_status: @actions.get_case_status
+                available when @variables.is_verified == True
                 with caseNumber = ...
+            verify_customer: @actions.verify_customer
+                with caseNumber = ...
+                with email = ...
+                set @variables.is_verified = @outputs.verified
     actions:
         get_case_status:
             label: "get_case_status"
             description: |
-                                                                                                                                                                                                
+                                                                                                                                                                                                                                                                                                                                                                                
                 Looks up the current status, subject and last update of an existing support case. Call it as soon as the customer has given a case number, in the same turn. Do not call it without a case number.
             target: "apex://CaseStatusAction"
             inputs:
@@ -172,6 +183,32 @@ subagent Case_Status:
                 subject: string
                     label: "Subject"
                     description: "Short subject of the case. Empty if not found."
+                    is_displayable: False
+                    filter_from_agent: False
+        verify_customer:
+            label: "verify_customer"
+            description: |
+                                
+                Checks the customer's identity: the case number and the email address they give must match the contact on the case. Call it as soon as the customer has given both.
+            target: "apex://VerifyCustomerAction"
+            inputs:
+                caseNumber: string
+                    label: "Case Number"
+                    description: "The 8-digit case number the customer gave, exactly as typed."
+                    is_required: True
+                email: string
+                    label: "Email"
+                    description: "The email address the customer says is on the case, exactly as typed."
+                    is_required: True
+            outputs:
+                message: string
+                    label: "Message"
+                    description: "A sentence to relay to the customer."
+                    is_displayable: False
+                    filter_from_agent: False
+                verified: boolean
+                    label: "Verified"
+                    description: "True only if the email matches the contact on this case."
                     is_displayable: False
                     filter_from_agent: False
 
