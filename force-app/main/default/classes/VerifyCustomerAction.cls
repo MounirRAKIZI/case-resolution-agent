@@ -12,6 +12,8 @@ public with sharing class VerifyCustomerAction {
         public Boolean verified;
         @InvocableVariable(label='Message' description='A sentence to relay to the customer.')
         public String message;
+        @InvocableVariable(label='Verified Case Number' description='The case number that was verified. Empty if verification failed.')
+        public String verifiedCaseNumber;
     }
 
     private static final Pattern CASE_NUMBER_PATTERN = Pattern.compile('^\\d{8}$');
@@ -50,6 +52,7 @@ public with sharing class VerifyCustomerAction {
                 if (expected != null && expected.equalsIgnoreCase(r.email.trim())) {
                     res.verified = true;
                     res.message = 'Thank you, your identity is verified.';
+                    res.verifiedCaseNumber = r.caseNumber.trim();
                 }
             }
             results.add(res);

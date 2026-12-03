@@ -83,7 +83,7 @@ public with sharing class CaseStatusAction {
             res.found = true;
             res.status = c.Status;
             res.subject = c.Subject;
-            res.lastUpdated = c.LastModifiedDate.format('d MMMM yyyy, HH:mm');
+            res.lastUpdated = c.LastModifiedDate.format('d MMMM yyyy, HH:mm z');
         }
         return res;
     }
