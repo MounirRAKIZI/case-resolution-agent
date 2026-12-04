@@ -186,7 +186,7 @@ subagent Case_Status:
         verify_customer:
             label: "verify_customer"
             description: |
-                                                                                                                                                                                                                                                                                                                                                                        
+                                                                                                                                                                                                                                                                                                                                                                                        
                 Checks the customer's identity: the case number and the email address they give must match the contact on the case. Call it as soon as the customer has given both.
             target: "apex://VerifyCustomerAction"
             inputs:
@@ -222,10 +222,7 @@ subagent Troubleshooting:
         Helps customers describe a product problem when they don’t have an existing case.
     reasoning:
         instructions: ->
-            if @variables.product_model is not None and @variables.symptom is not None:
-                |Summarise the problem in one sentence using the model {!@variables.product_model} and the symptom {!@variables.symptom}, then offer to escalate to a specialist. Do not ask any more questions. Never promise a fix, a timeline, or a replacement.
-            else:
-                |You need two things: the product model and the symptom. Read the customer’s latest message and the conversation. Whenever the customer gives the model, save it with capture_product_model; whenever they describe what goes wrong, save it with capture_symptom. If, after saving, you have both, summarise them in one sentence and offer to escalate to a specialist. Otherwise, ask only for what is still missing, one question at a time. Do not suggest technical fixes. Never promise a fix, a timeline, or a replacement.
+            |You help the customer report a product problem. You need two things: the product model and a short description of what goes wrong. Ask only for what is still missing, one question at a time. Once you have both, summarise them in one sentence and ask whether they want you to open a support case. When they agree, you MUST call {!@actions.create_support_case} with the model and the symptom, then give the customer the case number it returned, exactly as returned. Never say a case was created unless {!@actions.create_support_case} returned a case number. Do not suggest technical fixes. Never promise a fix, a timeline, or a replacement. If the customer explicitly asks for a specialist, use go_to_escalation.
         actions:
             capture_product_model: @utils.setVariables
                 description: "Call this in the same turn the customer mentions their product model, even if the symptom is not known yet. Store it exactly as written."
@@ -235,3 +232,29 @@ subagent Troubleshooting:
                 with symptom = ...
             go_to_escalation: @utils.transition to @subagent.escalation
                 description: "Use when the customer accepts the offer to speak with a specialist."
+            create_support_case: @actions.create_support_case
+                with productModel = ...
+                with symptom = ...
+
+    actions:
+        create_support_case:
+            label: "create_support_case"
+            description: |
+                        
+                Creates a support case with the product model and symptom, and returns its case number. Call it only after the customer agrees to open a case.
+            target: "flow://Create_Troubleshooting_Case"
+            inputs:
+                productModel: string
+                    label: "productModel"
+                    description: "The product model the customer has a problem with, for example X200 Pro."
+                    is_required: True
+                symptom: string
+                    label: "symptom"
+                    description: "A short description of what goes wrong."
+                    is_required: True
+            outputs:
+                caseNumber: string
+                    label: "caseNumber"
+                    description: "The number of the support case that was created."
+                    is_displayable: False
+                    filter_from_agent: False
