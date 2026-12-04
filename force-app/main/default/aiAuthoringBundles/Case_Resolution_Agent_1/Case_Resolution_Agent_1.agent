@@ -133,19 +133,10 @@ subagent Case_Status:
     reasoning:
         instructions: ->
             if @variables.is_verified == False:
-                |The customer is not verified yet. Rule 1: as soon as the customer gives an email address, you MUST call {!@actions.verify_customer} with the case number the customer gave and that email, before you reply. Rule 2: never tell the customer that verification failed or succeeded unless {!@actions.verify_customer} returned that result in this conversation. If they have not given a case number, ask for it and save it with {!@actions.capture_case_number}, then ask for the email address on the case. If verification succeeds, confirm it and ask whether you should check the case status now. If it fails, say you could not verify them and offer to escalate. Never say you are checking or have checked the case. Never state any case detail.
-            else if @variables.case_number is not None:
-                |Use {!@actions.get_case_status} for case {!@variables.case_number} if you have not already done so in this conversation. If found is true, answer with exactly this sentence, filling in the returned values without changing them: "Case \[case number\] has the status \[status\]. Subject: \[subject\]. Last updated: \[lastUpdated\]." Then ask only whether they want to be escalated to a specialist.. If found is false, relay the returned message and offer to escalate to a specialist. Never state an owner, a resolution date, or any detail not returned by {!@actions.get_case_status}.
-                |You can only check case {!@variables.verified_case_number}. If the customer asks about a different case number, do not use {!@actions.get_case_status}. Ask for the email address on that case and use {!@actions.verify_customer}with the new case number and email first.
-                |After giving the status, offer only to escalate to a specialist. Do not offer more details or any other help.
+                |The customer is not verified yet. Rule 1: as soon as the customer gives an email address, you MUST call {!@actions.verify_customer} with the case number the customer gave and that email, before you reply. Rule 2: never tell the customer that verification failed or succeeded unless {!@actions.verify_customer} returned that result in this conversation. If the customer has not given a case number yet, ask for it first, then ask for the email address on the case. If verification succeeds, confirm it. If it fails, say you could not verify them and offer to escalate. Never say you are checking or have checked the case. Never state any case detail.
             else:
-                |If the customer’s latest message contains a case number, save it with {!@actions.capture_case_number} and call {!@actions.get_case_status} with it in this same turn, then answer as follows: If found is true, answer with exactly this sentence, filling in the returned values without changing them: "Case \[case number\] has the status \[status\]. Subject: \[subject\]. Last updated: \[lastUpdated\]." Then ask only whether they want to be escalated to a specialist. if found is false, relay the returned message and offer to escalate. Otherwise, ask for their 8-digit case number. Never state an owner, a resolution date, or any detail not returned by {!@actions.get_case_status}.
-                |You can only check case {!@variables.verified_case_number}. If the customer asks about a different case number, do not use {!@actions.get_case_status}. Ask for the email address on that case and use {!@actions.verify_customer}with the new case number and email first.
-                |After giving the status, offer only to escalate to a specialist. Do not offer more details or any other help.
+                |The customer is verified for case {!@variables.verified_case_number}. Use {!@actions.get_case_status} to look it up if you have not already done so in this conversation. If found is true, answer with exactly this sentence, filling in the returned values without changing them: "Case [case number] has the status [status]. Subject: [subject]. Last updated: [lastUpdated]." If found is false, relay the returned message. After answering, offer only to escalate to a specialist; do not offer more details or any other help. If the customer asks about a different case number, do not use {!@actions.get_case_status}: ask for the email address on that case and call {!@actions.verify_customer} with the new case number and that email. Never state an owner, a resolution date, or any detail not returned by {!@actions.get_case_status}.
         actions:
-            capture_case_number: @utils.setVariables
-                description: "Use when the customer provides a support case number. Store it exactly as typed, including leading zeros."
-                with case_number = ...
             go_to_escalation: @utils.transition to @subagent.escalation
                 description: "Use when the customer accepts the offer to speak with a specialist."
             get_case_status: @actions.get_case_status
@@ -159,9 +150,7 @@ subagent Case_Status:
     actions:
         get_case_status:
             label: "get_case_status"
-            description: |
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                
-                Looks up the current status, subject and last update of an existing support case. Call it as soon as the customer has given a case number, in the same turn. Do not call it without a case number.
+            description: |Looks up the current status, subject and last update of an existing support case. Call it as soon as the customer has given a case number, in the same turn. Do not call it without a case number.
             target: "apex://CaseStatusAction"
             inputs:
                 caseNumber: string
@@ -197,7 +186,7 @@ subagent Case_Status:
         verify_customer:
             label: "verify_customer"
             description: |
-                                                                                                                                                                                                                                                                                                                
+                                                                                                                                                                                                                                                                                                                                                                        
                 Checks the customer's identity: the case number and the email address they give must match the contact on the case. Call it as soon as the customer has given both.
             target: "apex://VerifyCustomerAction"
             inputs:
