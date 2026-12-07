@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label>Specialist Brief Access</label>
+    <description>Support staff only: read and edit the internal Specialist Brief on Case. Never assign to agent users.</description>
+    <hasActivationRequired>false</hasActivationRequired>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Case.Specialist_Brief__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+</PermissionSet>
