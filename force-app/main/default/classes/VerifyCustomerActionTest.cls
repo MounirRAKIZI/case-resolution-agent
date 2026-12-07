@@ -35,6 +35,7 @@ private class VerifyCustomerActionTest {
 
         Assert.isTrue(results[0].verified);
         Assert.areEqual(num, results[0].verifiedCaseNumber, 'Must return the case it verified');
+        Assert.isNotNull(results[0].verifiedCaseId, 'Must return the verified case Id');
     }
 
     @IsTest
@@ -60,6 +61,7 @@ private class VerifyCustomerActionTest {
 
         Assert.isFalse(results[0].verified);
         Assert.isNull(results[0].verifiedCaseNumber, 'A failed check must not return a usable case number');
+        Assert.isNull(results[0].verifiedCaseId, 'A failed check must not return a case Id');
     }
 
     @IsTest

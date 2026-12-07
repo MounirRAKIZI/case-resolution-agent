@@ -46,6 +46,9 @@ variables:
     verified_case_number: mutable string
         description: "The case number the customer has been verified for. Set only by verify_customer."
         label: "verified_case_number"
+    verified_case_id: mutable string
+        description: "Record Id of the case the customer is verified for. Set only by verify_customer."
+        label: "verified_case_id"
 
 language:
     default_locale: "en_US"
@@ -135,7 +138,7 @@ subagent Case_Status:
             if @variables.is_verified == False:
                 |The customer is not verified yet. Rule 1: as soon as the customer gives an email address, you MUST call {!@actions.verify_customer} with the case number the customer gave and that email, before you reply. Rule 2: never tell the customer that verification failed or succeeded unless {!@actions.verify_customer} returned that result in this conversation. If the customer has not given a case number yet, ask for it first, then ask for the email address on the case. If verification succeeds, confirm it. If it fails, say you could not verify them and offer to escalate. Never say you are checking or have checked the case. Never state any case detail.
             else:
-                |The customer is verified for case {!@variables.verified_case_number}. Use {!@actions.get_case_status} to look it up if you have not already done so in this conversation. If found is true, answer with exactly this sentence, filling in the returned values without changing them: "Case [case number] has the status [status]. Subject: [subject]. Last updated: [lastUpdated]." If found is false, relay the returned message. After answering, offer only to escalate to a specialist; do not offer more details or any other help. If the customer asks about a different case number, do not use {!@actions.get_case_status}: ask for the email address on that case and call {!@actions.verify_customer} with the new case number and that email. Never state an owner, a resolution date, or any detail not returned by {!@actions.get_case_status}.
+                |The customer is verified for case {!@variables.verified_case_number}. Use {!@actions.get_case_status} to look it up if you have not already done so in this conversation. If found is true, answer with exactly this sentence, filling in the returned values without changing them: "Case \[case number\] has the status \[status\]. Subject: \[subject\]. Last updated: \[lastUpdated\]." If found is false, relay the returned message. After answering, offer only to escalate to a specialist; do not offer more details or any other help. If the customer asks about a different case number, do not use {!@actions.get_case_status}: ask for the email address on that case and call {!@actions.verify_customer} with the new case number and that email. Never state an owner, a resolution date, or any detail not returned by {!@actions.get_case_status}If the customer asks what is happening with their case or wants it explained, use {!@actions.explain_case} and give the customer its response exactly as returned, then offer only to escalate to a specialist.
         actions:
             go_to_escalation: @utils.transition to @subagent.escalation
                 description: "Use when the customer accepts the offer to speak with a specialist."
@@ -147,6 +150,12 @@ subagent Case_Status:
                 with email = ...
                 set @variables.is_verified = @outputs.verified
                 set @variables.verified_case_number = @outputs.verifiedCaseNumber
+                set @variables.verified_case_id = @outputs.verifiedCaseId
+            explain_case: @actions.explain_case
+                available when @variables.is_verified == True
+                with "Input:caseRecord" = @variables.verified_case_id
+                with outputLanguage = ...
+                with isPreviewOnly = False
     actions:
         get_case_status:
             label: "get_case_status"
@@ -186,7 +195,7 @@ subagent Case_Status:
         verify_customer:
             label: "verify_customer"
             description: |
-                                                                                                                                                                                                                                                                                                                                                                                        
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                
                 Checks the customer's identity: the case number and the email address they give must match the contact on the case. Call it as soon as the customer has given both.
             target: "apex://VerifyCustomerAction"
             inputs:
@@ -214,6 +223,41 @@ subagent Case_Status:
                     description: "The case number that was verified. Empty if verification failed."
                     is_displayable: False
                     filter_from_agent: False
+                verifiedCaseId: string
+                    label: "Verified Case Id"
+                    description: "Record Id of the verified case. Empty if verification failed."
+                    is_displayable: False
+                    filter_from_agent: True
+        explain_case:
+            label: "explain_case"
+            description: |
+                                                                                                        
+                Writes a short, plain-language update about the customer's verified case, using only customer-safe information. Use when the customer asks what is happening with their case or wants an explanation.
+            target: "generatePromptResponse://Explain_Case_Update"
+            inputs:
+                "Input:caseRecord": object
+                    label: "caseRecord"
+                    is_required: True
+                    complex_data_type_name: "lightning__recordInfoType"
+                outputLanguage: string
+                    label: "Output language"
+                    description: "Optional. Specify the response language using the appropriate two-character language code or five-character locale code (for example, en_US, en_GB, es, es_MX)."
+                    is_required: False
+                isPreviewOnly: boolean
+                    label: "Preview Only"
+                    description: "Resolves the prompt template without generating an LLM response."
+                    is_required: False
+            outputs:
+                promptResponse: string
+                    label: "Prompt Response"
+                    description: "The prompt response generated by the action based on the specified prompt and input."
+                    is_displayable: False
+                    filter_from_agent: False
+                generationId: string
+                    label: "Prompt Generation ID"
+                    description: "The unique identifier for the prompt generation associated with this action invocation."
+                    is_displayable: False
+                    filter_from_agent: False
 
 subagent Troubleshooting:
     label: "Troubleshooting"
@@ -224,12 +268,6 @@ subagent Troubleshooting:
         instructions: ->
             |You help the customer report a product problem. You need two things: the product model and a short description of what goes wrong. Ask only for what is still missing, one question at a time. Once you have both, summarise them in one sentence and ask whether they want you to open a support case. When they agree, you MUST call {!@actions.create_support_case} with the model and the symptom, then give the customer the case number it returned, exactly as returned. Never say a case was created unless {!@actions.create_support_case} returned a case number. Do not suggest technical fixes. Never promise a fix, a timeline, or a replacement. If the customer explicitly asks for a specialist, use go_to_escalation.
         actions:
-            capture_product_model: @utils.setVariables
-                description: "Call this in the same turn the customer mentions their product model, even if the symptom is not known yet. Store it exactly as written."
-                with product_model = ...
-            capture_symptom: @utils.setVariables
-                description: "Use when the customer describes what goes wrong. A short phrase such as “reboots every 10 minutes” is enough."
-                with symptom = ...
             go_to_escalation: @utils.transition to @subagent.escalation
                 description: "Use when the customer accepts the offer to speak with a specialist."
             create_support_case: @actions.create_support_case

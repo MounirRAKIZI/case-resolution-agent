@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<GenAiPromptTemplate xmlns="http://soap.sforce.com/2006/04/metadata">
+    <activeVersionIdentifier>tHCCON/emABCYPhCxsa7kemLIY5F4DAR/gdQmk5XE9A=_2</activeVersionIdentifier>
+    <description>Plain-language update for the customer about one of their cases, using only customer-safe fields and public comments.</description>
+    <developerName>Explain_Case_Update</developerName>
+    <masterLabel>Explain Case Update</masterLabel>
+    <overridable>false</overridable>
+    <templateVersions>
+        <content>You are writing a short update for a customer of Northwind Electronics about their support case.
+Use only the information below. Never invent a detail, a cause, a date or a promise.
+​Case number: {{Input.caseRecord.CaseNumber}}
+Subject: {{Input.caseRecord.Subject}}
+Status: {{Input.caseRecord.Status}}
+Last updated: {{Input.caseRecord.LastModifiedDate}}
+​What each status means for the customer:
+- New: the case has been received and is waiting to be picked up.
+- Working: a support engineer is working on it.
+- Escalated: it has been passed to a senior team.
+- Closed: the case is resolved.
+​Write 2 to 4 short sentences in plain English: what the problem is, what the status means, and the latest public update if one is given. Do not mention internal teams, people&apos;s names, or anything not listed above. Do not promise a fix, a date, a refund or a replacement.
+​⁠</content>
+        <fileDroppingStrategy>{&quot;dropFilesBy&quot;:&quot;LAST_MODIFIED_DATE&quot;,&quot;dropFileStartingWith&quot;:&quot;OLDEST&quot;}</fileDroppingStrategy>
+        <inputs>
+            <apiName>caseRecord</apiName>
+            <definition>SOBJECT://Case</definition>
+            <masterLabel>caseRecord</masterLabel>
+            <referenceName>Input.caseRecord</referenceName>
+            <required>true</required>
+        </inputs>
+        <isCitationEnabled>false</isCitationEnabled>
+        <primaryModel>sfdc_ai__DefaultGPT56Luna</primaryModel>
+        <status>Published</status>
+        <templateFormat>Jinja</templateFormat>
+        <versionIdentifier>tHCCON/emABCYPhCxsa7kemLIY5F4DAR/gdQmk5XE9A=_1</versionIdentifier>
+    </templateVersions>
+    <templateVersions>
+        <content>You are writing a short update for a customer of Northwind Electronics about their support case.
+Use only the information below.  Never invent a detail, a cause, a date or a promise.
+​Case number: {{Input.caseRecord.CaseNumber}}
+Subject: {{Input.caseRecord.Subject}}
+Status: {{Input.caseRecord.Status}}
+​{{Apex.ExplainCaseGrounding.Prompt}}
+​What each status means for the customer:
+- New: the case has been received and is waiting to be picked up.
+- Working: a support engineer is working on it.
+- Escalated: it has been passed to a senior team.
+- Closed: the case is resolved.
+​Write 2 to 4 short sentences in plain English: what the problem is, what the status means, and the latest public update if one is given. Do not mention internal teams, people&apos;s names, or anything not listed above. Do not promise a fix, a date, a refund or a replacement.
+​⁠</content>
+        <fileDroppingStrategy>{&quot;dropFilesBy&quot;:&quot;LAST_MODIFIED_DATE&quot;,&quot;dropFileStartingWith&quot;:&quot;OLDEST&quot;}</fileDroppingStrategy>
+        <inputs>
+            <apiName>caseRecord</apiName>
+            <definition>SOBJECT://Case</definition>
+            <masterLabel>caseRecord</masterLabel>
+            <referenceName>Input.caseRecord</referenceName>
+            <required>true</required>
+        </inputs>
+        <isCitationEnabled>false</isCitationEnabled>
+        <primaryModel>sfdc_ai__DefaultGPT56Luna</primaryModel>
+        <status>Published</status>
+        <templateDataProviders>
+            <definition>apex://ExplainCaseGrounding</definition>
+            <description>Customer-safe facts for the Explain Case Update template: formatted last update and public comments only.</description>
+            <label>Explain Case Grounding</label>
+            <parameters>
+                <definition>SOBJECT://Case</definition>
+                <isRequired>true</isRequired>
+                <parameterName>caseRecord</parameterName>
+                <valueExpression>{{Input.caseRecord}}</valueExpression>
+            </parameters>
+            <referenceName>Apex.ExplainCaseGrounding</referenceName>
+        </templateDataProviders>
+        <templateFormat>Jinja</templateFormat>
+        <versionIdentifier>tHCCON/emABCYPhCxsa7kemLIY5F4DAR/gdQmk5XE9A=_2</versionIdentifier>
+    </templateVersions>
+    <type>einstein_gpt__flex</type>
+    <visibility>Global</visibility>
+</GenAiPromptTemplate>

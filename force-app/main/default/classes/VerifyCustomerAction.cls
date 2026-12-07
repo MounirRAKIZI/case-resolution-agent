@@ -14,6 +14,8 @@ public with sharing class VerifyCustomerAction {
         public String message;
         @InvocableVariable(label='Verified Case Number' description='The case number that was verified. Empty if verification failed.')
         public String verifiedCaseNumber;
+        @InvocableVariable(label='Verified Case Id' description='Record Id of the verified case. Empty if verification failed.')
+        public String verifiedCaseId;
     }
 
     private static final Pattern CASE_NUMBER_PATTERN = Pattern.compile('^\\d{8}$');
@@ -29,12 +31,14 @@ public with sharing class VerifyCustomerAction {
         }
 
         Map<String, String> emailByCase = new Map<String, String>();
+        Map<String, Id> caseIdByNumber = new Map<String, Id>();
         Boolean queryFailed = false;
         if (!numbers.isEmpty()) {
             try {
                 for (Case c : [SELECT CaseNumber, Contact.Email FROM Case WHERE CaseNumber IN :numbers WITH USER_MODE]) {
                     if (c.Contact != null && c.Contact.Email != null) {
                         emailByCase.put(c.CaseNumber, c.Contact.Email);
+                        caseIdByNumber.put(c.CaseNumber, c.Id);
                     }
                 }
             } catch (QueryException e) {
@@ -53,6 +57,7 @@ public with sharing class VerifyCustomerAction {
                     res.verified = true;
                     res.message = 'Thank you, your identity is verified.';
                     res.verifiedCaseNumber = r.caseNumber.trim();
+                    res.verifiedCaseId = caseIdByNumber.get(r.caseNumber.trim());
                 }
             }
             results.add(res);
