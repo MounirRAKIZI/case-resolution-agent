@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>AI_Urgency__c</fullName>
+    <label>AI Urgency</label>
+    <description>Urgency suggested by an LLM (Models API) when the case is created. A suggestion for staff, not a decision.</description>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value><fullName>LOW</fullName><default>false</default><label>LOW</label></value>
+            <value><fullName>MEDIUM</fullName><default>false</default><label>MEDIUM</label></value>
+            <value><fullName>HIGH</fullName><default>false</default><label>HIGH</label></value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

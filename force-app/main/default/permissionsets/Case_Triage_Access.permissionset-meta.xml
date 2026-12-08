@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label>Case Triage Access</label>
+    <description>Read and edit the AI urgency suggestion on cases. Needed by any user who creates cases, because the triage job runs as the case creator.</description>
+    <fieldPermissions>
+        <field>Case.AI_Urgency__c</field>
+        <readable>true</readable>
+        <editable>true</editable>
+    </fieldPermissions>
+</PermissionSet>
