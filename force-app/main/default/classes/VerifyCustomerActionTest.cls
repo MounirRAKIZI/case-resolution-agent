@@ -147,4 +147,37 @@ private class VerifyCustomerActionTest {
         Assert.isFalse(results[0].verified, 'Without access, verification must fail safely');
         Assert.isNull(results[0].verifiedCaseNumber);
     }
+
+    private static VerifyCustomerAction.Result verifyWith(String email) {
+        Case c = [SELECT CaseNumber FROM Case WHERE Subject = 'With contact' LIMIT 1];
+        VerifyCustomerAction.Request r = new VerifyCustomerAction.Request();
+        r.caseNumber = c.CaseNumber;
+        r.email = email;
+        return VerifyCustomerAction.verify(new List<VerifyCustomerAction.Request>{ r })[0];
+    }
+
+    @isTest
+    static void returnsVipTierWhenVerified() {
+        Account a = [SELECT Id FROM Account LIMIT 1];
+        a.Support_Tier__c = 'VIP';
+        update a;
+        VerifyCustomerAction.Result res = verifyWith('claire.martin@northwind-customer.test');
+        Assert.isTrue(res.verified, 'Should be verified');
+        Assert.areEqual('VIP', res.customerTier, 'A VIP account returns VIP');
+        Assert.isNotNull(res.verifiedCaseId, 'A verified customer gets the case Id');
+    }
+
+    @isTest
+    static void returnsStandardTierByDefault() {
+        VerifyCustomerAction.Result res = verifyWith('claire.martin@northwind-customer.test');
+        Assert.areEqual('Standard', res.customerTier, 'An account without VIP returns Standard');
+    }
+
+    @isTest
+    static void neverReturnsTierWhenRefused() {
+        VerifyCustomerAction.Result res = verifyWith('someone.else@example.com');
+        Assert.isFalse(res.verified, 'Wrong email is refused');
+        Assert.isNull(res.customerTier, 'A refused caller learns nothing about the tier');
+        Assert.isNull(res.verifiedCaseId, 'A refused caller gets no case Id');
+    }
 }

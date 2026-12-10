@@ -29,7 +29,7 @@ variables:
     VerifiedCustomerId: mutable string
         description: "This variable may also be referred to as VerifiedCustomerId"
     customer_tier: mutable string = "Standard"
-        description: "Customer service tier: Standard or Premium. Drives priority handling."
+        description: "Support tier from Salesforce: Standard or VIP. Set only by verify_customer, never by the customer."
     case_number: mutable string
         description: "The customer's 8-digit support case number, captured from the conversation."
         label: "case_number"
@@ -49,6 +49,9 @@ variables:
     verified_case_id: mutable string
         description: "Record Id of the case the customer is verified for. Set only by verify_customer."
         label: "verified_case_id"
+    vip_handover_done: mutable boolean = False
+        description: "True once a VIP customer has been handed to a human in this conversation."
+        label: "vip_handover_done"
 
 language:
     default_locale: "en_US"
@@ -58,13 +61,14 @@ language:
 start_agent agent_router:
     label: "Agent Router"
     description: "Classifies each customer message and routes it to the right subagent."
+    before_reasoning:
+        if @variables.customer_tier == "VIP" and @variables.vip_handover_done == False:
+            set @variables.customer_tier = True
+            transition to @subagent.escalation
     reasoning:
         instructions: ->
             |Decide which subagent fits the customer’s latest message and use the matching action. Use go to case status when the customer mentions an existing case or gives a case number. Use go to troubleshooting when the customer describes a product problem without an existing case. If no action fits, ask one short clarifying question.
-            if @variables.customer_tier == "Premium":
-                |If you reply directly instead of routing, acknowledge that the customer is Premium and that their request will be flagged accordingly.
-            else:
-                |Do not mention priority handling or service tiers.
+            |Do not mention priority handling or service tiers.
         actions:
             go_to_escalation: @utils.transition to @subagent.escalation
             go_to_off_topic: @utils.transition to @subagent.off_topic
@@ -138,7 +142,9 @@ subagent Case_Status:
             if @variables.is_verified == False:
                 |The customer is not verified yet. Rule 1: as soon as the customer gives an email address, you MUST call {!@actions.verify_customer} with the case number the customer gave and that email, before you reply. Rule 2: never tell the customer that verification failed or succeeded unless {!@actions.verify_customer} returned that result in this conversation. If the customer has not given a case number yet, ask for it first, then ask for the email address on the case. If verification succeeds, confirm it. If it fails, say you could not verify them and offer to escalate. Never say you are checking or have checked the case. Never state any case detail.
             else:
-                |The customer is verified for case {!@variables.verified_case_number}. Use {!@actions.get_case_status} to look it up if you have not already done so in this conversation. If found is true, answer with exactly this sentence, filling in the returned values without changing them: "Case \[case number\] has the status \[status\]. Subject: \[subject\]. Last updated: \[lastUpdated\]." If found is false, relay the returned message. After answering, offer only to escalate to a specialist; do not offer more details or any other help. If the customer asks about a different case number, do not use {!@actions.get_case_status}: ask for the email address on that case and call {!@actions.verify_customer} with the new case number and that email. Never state an owner, a resolution date, or any detail not returned by {!@actions.get_case_status}If the customer asks what is happening with their case or wants it explained, use {!@actions.explain_case} and give the customer its response exactly as returned, then offer only to escalate to a specialist.
+                |The customer is verified for case {!@variables.verified_case_number}. Use {!@actions.get_case_status} to look it up if you have not already done so in this conversation. If found is true, answer with exactly this sentence, filling in the returned values without changing them: "Case \[case number\] has the status \[status\]. Subject: \[subject\]. Last updated: \[lastUpdated\]." If found is false, relay the returned message. After answering, offer only to escalate to a specialist; do not offer more details or any other help. If the customer asks about a different case number, do not use {!@actions.get_case_status}: ask for the email address on that case and call {!@actions.verify_customer} with the new case number and that email. Never state an owner, a resolution date, or any detail not returned by {!@actions.get_case_status}. If the customer asks what is happening with their case or wants it explained, use {!@actions.explain_case} and give the customer its response exactly as returned, then offer only to escalate to a specialist.
+            if @variables.customer_tier == "VIP":
+                ||This customer is a VIP. After giving the case status, say exactly: "If you need anything else, just reply and your message will be passed to a specialist." Never say a specialist is taking over or has been contacted.
         actions:
             go_to_escalation: @utils.transition to @subagent.escalation
                 description: "Use when the customer accepts the offer to speak with a specialist."
@@ -151,6 +157,7 @@ subagent Case_Status:
                 set @variables.is_verified = @outputs.verified
                 set @variables.verified_case_number = @outputs.verifiedCaseNumber
                 set @variables.verified_case_id = @outputs.verifiedCaseId
+                set @variables.customer_tier = @outputs.customerTier
             explain_case: @actions.explain_case
                 available when @variables.is_verified == True
                 with "Input:caseRecord" = @variables.verified_case_id
@@ -195,7 +202,7 @@ subagent Case_Status:
         verify_customer:
             label: "verify_customer"
             description: |
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        
                 Checks the customer's identity: the case number and the email address they give must match the contact on the case. Call it as soon as the customer has given both.
             target: "apex://VerifyCustomerAction"
             inputs:
@@ -228,10 +235,15 @@ subagent Case_Status:
                     description: "Record Id of the verified case. Empty if verification failed."
                     is_displayable: False
                     filter_from_agent: True
+                customerTier: string
+                    label: "Customer Tier"
+                    description: "Support tier of the verified customer: VIP or Standard. Empty if verification failed."
+                    is_displayable: False
+                    filter_from_agent: True
         explain_case:
             label: "explain_case"
             description: |
-                                                                                                        
+                                                                                                                                                                                                                                                                                                                                                
                 Writes a short, plain-language update about the customer's verified case, using only customer-safe information. Use when the customer asks what is happening with their case or wants an explanation.
             target: "generatePromptResponse://Explain_Case_Update"
             inputs:
