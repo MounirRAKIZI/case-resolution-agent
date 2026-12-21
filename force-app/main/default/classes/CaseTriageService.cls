@@ -33,12 +33,12 @@ public with sharing class CaseTriageService {
     public static void triage(Set<Id> caseIds) {
         List<Case> toUpdate = new List<Case>();
         for (Case c : [SELECT Id, Subject, Description FROM Case
-                       WHERE Id IN :caseIds AND AI_Urgency__c = null]) {
+                       WHERE Id IN :caseIds AND AI_Urgency__c = null WITH SYSTEM_MODE]) {
             String urgency = classify(c.Subject, c.Description);
             if (urgency != null) {
                 toUpdate.add(new Case(Id = c.Id, AI_Urgency__c = urgency));
             }
         }
-        update toUpdate;
+        update as system toUpdate;
     }
 }

@@ -180,4 +180,37 @@ private class VerifyCustomerActionTest {
         Assert.isNull(res.customerTier, 'A refused caller learns nothing about the tier');
         Assert.isNull(res.verifiedCaseId, 'A refused caller gets no case Id');
     }
+
+    @isTest
+    static void locksAfterThreeFailures() {
+        for (Integer i = 0; i < VerifyCustomerAction.MAX_FAILURES; i++) {
+            verifyWith('wrong' + i + '@example.com');
+        }
+        VerifyCustomerAction.Result res = verifyWith('claire.martin@northwind-customer.test');
+        Assert.isFalse(res.verified, 'Even the right email is refused while locked');
+        Assert.areEqual(VerifyCustomerAction.LOCKED, res.message, 'The customer is told why');
+        Assert.isNull(res.customerTier, 'A locked caller learns nothing');
+    }
+
+    @isTest
+    static void oldFailuresDoNotLock() {
+        for (Integer i = 0; i < VerifyCustomerAction.MAX_FAILURES; i++) {
+            verifyWith('wrong' + i + '@example.com');
+        }
+        for (Verification_Attempt__c a : [SELECT Id FROM Verification_Attempt__c]) {
+            Test.setCreatedDate(a.Id, Datetime.now().addMinutes(-20));
+        }
+        VerifyCustomerAction.Result res = verifyWith('claire.martin@northwind-customer.test');
+        Assert.isTrue(res.verified, 'Failures older than 15 minutes no longer lock the case');
+    }
+
+    @isTest
+    static void logsEveryAttempt() {
+        verifyWith('wrong@example.com');
+        verifyWith('claire.martin@northwind-customer.test');
+        List<Verification_Attempt__c> logged = [SELECT Succeeded__c FROM Verification_Attempt__c WITH SYSTEM_MODE ORDER BY Name];
+        Assert.areEqual(2, logged.size(), 'Every attempt is logged');
+        Assert.isFalse(logged[0].Succeeded__c, 'The failure is logged as failed');
+        Assert.isTrue(logged[1].Succeeded__c, 'The success is logged as succeeded');
+    }
 }

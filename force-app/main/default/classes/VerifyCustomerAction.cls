@@ -22,7 +22,12 @@ public with sharing class VerifyCustomerAction {
 
     private static final Pattern CASE_NUMBER_PATTERN = Pattern.compile('^\\d{8}$');
     private static final String FAILED = 'We could not verify your identity with these details.';
+    @TestVisible
+    private static final String LOCKED = 'Too many attempts for this case. Please try again in 15 minutes, or ask to speak to a specialist.';
     private static final String DEFAULT_TIER = 'Standard';
+    @TestVisible
+    private static final Integer MAX_FAILURES = 3;
+    private static final Integer LOCK_MINUTES = 15;
 
     @InvocableMethod(label='Verify Customer' description='Checks that the email address given by the customer matches the contact on the given case.')
     public static List<Result> verify(List<Request> requests) {
@@ -32,6 +37,8 @@ public with sharing class VerifyCustomerAction {
                 numbers.add(r.caseNumber.trim());
             }
         }
+
+        Map<String, Integer> recentFailures = countRecentFailures(numbers);
 
         Map<String, String> emailByCase = new Map<String, String>();
         Map<String, Id> caseIdByNumber = new Map<String, Id>();
@@ -54,23 +61,48 @@ public with sharing class VerifyCustomerAction {
         }
 
         List<Result> results = new List<Result>();
+        List<Verification_Attempt__c> attempts = new List<Verification_Attempt__c>();
         for (Request r : requests) {
             Result res = new Result();
             res.verified = false;
             res.message = FAILED;
-            if (isValid(r) && !queryFailed) {
-                String expected = emailByCase.get(r.caseNumber.trim());
-                if (expected != null && expected.equalsIgnoreCase(r.email.trim())) {
-                    res.verified = true;
-                    res.message = 'Thank you, your identity is verified.';
-                    res.verifiedCaseNumber = r.caseNumber.trim();
-                    res.verifiedCaseId = caseIdByNumber.get(r.caseNumber.trim());
-                    res.customerTier = tierByNumber.get(r.caseNumber.trim());
+            if (isValid(r)) {
+                String num = r.caseNumber.trim();
+                Integer failures = recentFailures.containsKey(num) ? recentFailures.get(num) : 0;
+                if (failures >= MAX_FAILURES) {
+                    res.message = LOCKED;
+                } else if (!queryFailed) {
+                    String expected = emailByCase.get(num);
+                    if (expected != null && expected.equalsIgnoreCase(r.email.trim())) {
+                        res.verified = true;
+                        res.message = 'Thank you, your identity is verified.';
+                        res.verifiedCaseNumber = num;
+                        res.verifiedCaseId = caseIdByNumber.get(num);
+                        res.customerTier = tierByNumber.get(num);
+                    }
                 }
+                attempts.add(new Verification_Attempt__c(Case_Number__c = num, Succeeded__c = res.verified));
             }
             results.add(res);
         }
+        insert as system attempts;
         return results;
+    }
+
+    private static Map<String, Integer> countRecentFailures(Set<String> numbers) {
+        Map<String, Integer> result = new Map<String, Integer>();
+        if (numbers.isEmpty()) {
+            return result;
+        }
+        Datetime since = Datetime.now().addMinutes(-LOCK_MINUTES);
+        for (AggregateResult ar : [SELECT Case_Number__c num, COUNT(Id) n
+                                   FROM Verification_Attempt__c
+                                   WHERE Case_Number__c IN :numbers AND Succeeded__c = false AND CreatedDate >= :since
+                                   WITH SYSTEM_MODE
+                                   GROUP BY Case_Number__c]) {
+            result.put((String) ar.get('num'), (Integer) ar.get('n'));
+        }
+        return result;
     }
 
     private static Boolean isValid(Request r) {
