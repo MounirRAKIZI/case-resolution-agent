@@ -1,0 +1,22 @@
+<template>
+    <lightning-card title={labels.cardTitle} icon-name="standard:sla_policy">
+        <div class="slds-var-p-horizontal_medium slds-var-p-bottom_small">
+            <lightning-spinner lwc:if={isLoading} alternative-text={labels.loading} size="small"></lightning-spinner>
+
+            <p lwc:if={errorMessage} class="slds-text-color_error" role="alert">{errorMessage}</p>
+
+            <template lwc:if={hasResult}>
+                <template lwc:if={showStatus}>
+                    <div class="slds-grid slds-grid_vertical-align-center slds-wrap">
+                        <lightning-badge label={statusLabel} class={badgeClass}></lightning-badge>
+                        <span class="slds-var-m-left_small slds-text-heading_small">{timeText}</span>
+                    </div>
+                    <p class="slds-var-m-top_x-small slds-text-color_weak">{detailText}</p>
+                </template>
+                <template lwc:else>
+                    <p class="slds-text-color_weak">{noStatusText}</p>
+                </template>
+            </template>
+        </div>
+    </lightning-card>
+</template>

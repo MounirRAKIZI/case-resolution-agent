@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomLabels xmlns="http://soap.sforce.com/2006/04/metadata">
+    <labels>
+        <fullName>CaseSlaRisk_CardTitle</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Card title of the Case SLA Risk component</shortDescription>
+        <value>SLA Risk</value>
+    </labels>
+    <labels>
+        <fullName>CaseSlaRisk_CaseClosed</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Shown instead of a countdown when the case is closed</shortDescription>
+        <value>Case closed</value>
+    </labels>
+    <labels>
+        <fullName>CaseSlaRisk_CaseIdRequired</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Apex error: no case id</shortDescription>
+        <value>A case id is required.</value>
+    </labels>
+    <labels>
+        <fullName>CaseSlaRisk_CaseNotFound</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Apex error: case does not exist</shortDescription>
+        <value>The case was not found.</value>
+    </labels>
+    <labels>
+        <fullName>CaseSlaRisk_DetailClosed</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Closed case detail: priority, SLA hours, percent used</shortDescription>
+        <value>{0} priority: {1} h SLA, closed at {2}% of the SLA time</value>
+    </labels>
+    <labels>
+        <fullName>CaseSlaRisk_DetailOpen</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Open case detail: priority, SLA hours, percent elapsed</shortDescription>
+        <value>{0} priority: {1} h SLA, {2}% elapsed</value>
+    </labels>
+    <labels>
+        <fullName>CaseSlaRisk_DurationDaysHours</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Duration. {0} = days, {1} = hours</shortDescription>
+        <value>{0} d {1} h</value>
+    </labels>
+    <labels>
+        <fullName>CaseSlaRisk_DurationHoursMinutes</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Duration. {0} = hours, {1} = minutes</shortDescription>
+        <value>{0} h {1} min</value>
+    </labels>
+    <labels>
+        <fullName>CaseSlaRisk_DurationMinutes</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Duration. {0} = minutes</shortDescription>
+        <value>{0} min</value>
+    </labels>
+    <labels>
+        <fullName>CaseSlaRisk_LoadError</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Fallback error text in the component</shortDescription>
+        <value>Unable to calculate the SLA status.</value>
+    </labels>
+    <labels>
+        <fullName>CaseSlaRisk_Loading</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Spinner alternative text</shortDescription>
+        <value>Loading SLA status</value>
+    </labels>
+    <labels>
+        <fullName>CaseSlaRisk_NoAccess</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Apex error: user cannot read the case</shortDescription>
+        <value>You do not have access to read this case.</value>
+    </labels>
+    <labels>
+        <fullName>CaseSlaRisk_NoSlaClosed</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Closed case without an SLA priority</shortDescription>
+        <value>No SLA applied to this case.</value>
+    </labels>
+    <labels>
+        <fullName>CaseSlaRisk_NoSlaOpen</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Open case without an SLA priority</shortDescription>
+        <value>No SLA applies: set the case priority to High, Medium or Low.</value>
+    </labels>
+    <labels>
+        <fullName>CaseSlaRisk_OutcomeUnavailable</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Closed case with no ClosedDate</shortDescription>
+        <value>The SLA result is unavailable because the case has no closed date.</value>
+    </labels>
+    <labels>
+        <fullName>CaseSlaRisk_StatusAtRisk</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Badge text for status AT_RISK</shortDescription>
+        <value>At risk</value>
+    </labels>
+    <labels>
+        <fullName>CaseSlaRisk_StatusBreached</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Badge text for status BREACHED</shortDescription>
+        <value>Breached</value>
+    </labels>
+    <labels>
+        <fullName>CaseSlaRisk_StatusMet</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Badge text for status MET (closed within SLA)</shortDescription>
+        <value>Met</value>
+    </labels>
+    <labels>
+        <fullName>CaseSlaRisk_StatusOnTrack</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Badge text for status ON_TRACK</shortDescription>
+        <value>On track</value>
+    </labels>
+    <labels>
+        <fullName>CaseSlaRisk_TimeLeft</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Time left before the SLA deadline. {0} = duration</shortDescription>
+        <value>{0} left</value>
+    </labels>
+    <labels>
+        <fullName>CaseSlaRisk_TimeOver</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Time past the SLA deadline. {0} = duration</shortDescription>
+        <value>{0} over</value>
+    </labels>
+</CustomLabels>
