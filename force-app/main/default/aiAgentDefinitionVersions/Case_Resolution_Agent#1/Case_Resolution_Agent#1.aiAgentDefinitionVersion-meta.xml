@@ -1,0 +1,284 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<AiAgentDefinitionVersion xmlns="http://soap.sforce.com/2006/04/metadata">
+    <articleAnswersGPTEnabled>false</articleAnswersGPTEnabled>
+    <billingMode>ActionBased</billingMode>
+    <citationsEnabled>false</citationsEnabled>
+    <conversationVariables>
+        <dataType>Text</dataType>
+        <description>The agent instructions</description>
+        <developerName>AgentScriptInternal_agent_instructions</developerName>
+        <includeInPrompt>false</includeInPrompt>
+        <label>Agent Instructions</label>
+        <visibility>Internal</visibility>
+    </conversationVariables>
+    <conversationVariables>
+        <dataType>Boolean</dataType>
+        <description>Runtime condition evaluation for if statements</description>
+        <developerName>AgentScriptInternal_condition_1</developerName>
+        <includeInPrompt>false</includeInPrompt>
+        <label>Runtime Condition 1</label>
+        <visibility>Internal</visibility>
+    </conversationVariables>
+    <conversationVariables>
+        <dataType>Text</dataType>
+        <description>The next topic to be visited</description>
+        <developerName>AgentScriptInternal_next_topic</developerName>
+        <includeInPrompt>false</includeInPrompt>
+        <label>Next Topic</label>
+        <visibility>Internal</visibility>
+    </conversationVariables>
+    <conversationVariables>
+        <dataType>Text</dataType>
+        <description>This variable may also be referred to as VerifiedCustomerId</description>
+        <developerName>VerifiedCustomerId</developerName>
+        <includeInPrompt>false</includeInPrompt>
+        <label>Verified Customer Id</label>
+        <visibility>Internal</visibility>
+    </conversationVariables>
+    <conversationVariables>
+        <dataType>Text</dataType>
+        <description>The customer&apos;s 8-digit support case number, captured from the conversation.</description>
+        <developerName>case_number</developerName>
+        <includeInPrompt>false</includeInPrompt>
+        <label>case_number</label>
+        <visibility>Internal</visibility>
+    </conversationVariables>
+    <conversationVariables>
+        <dataType>Text</dataType>
+        <description>Support tier from Salesforce: Standard or VIP. Set only by verify_customer, never by the customer.</description>
+        <developerName>customer_tier</developerName>
+        <includeInPrompt>false</includeInPrompt>
+        <label>Customer Tier</label>
+        <visibility>Internal</visibility>
+    </conversationVariables>
+    <conversationVariables>
+        <dataType>Boolean</dataType>
+        <description>True once the customer&apos;s identity has been verified in this conversation.</description>
+        <developerName>is_verified</developerName>
+        <includeInPrompt>false</includeInPrompt>
+        <label>is_verified</label>
+        <visibility>Internal</visibility>
+    </conversationVariables>
+    <conversationVariables>
+        <dataType>Text</dataType>
+        <description>The product model the customer is having a problem with, for example X200 Pro.</description>
+        <developerName>product_model</developerName>
+        <includeInPrompt>false</includeInPrompt>
+        <label>product_model</label>
+        <visibility>Internal</visibility>
+    </conversationVariables>
+    <conversationVariables>
+        <dataType>Text</dataType>
+        <description>A short description of what goes wrong, for example &quot;reboots every 10 minutes&quot;.</description>
+        <developerName>symptom</developerName>
+        <includeInPrompt>false</includeInPrompt>
+        <label>symptom</label>
+        <visibility>Internal</visibility>
+    </conversationVariables>
+    <conversationVariables>
+        <dataType>Text</dataType>
+        <description>Record Id of the case the customer is verified for. Set only by verify_customer.</description>
+        <developerName>verified_case_id</developerName>
+        <includeInPrompt>false</includeInPrompt>
+        <label>verified_case_id</label>
+        <visibility>Internal</visibility>
+    </conversationVariables>
+    <conversationVariables>
+        <dataType>Text</dataType>
+        <description>The case number the customer has been verified for. Set only by verify_customer.</description>
+        <developerName>verified_case_number</developerName>
+        <includeInPrompt>false</includeInPrompt>
+        <label>verified_case_number</label>
+        <visibility>Internal</visibility>
+    </conversationVariables>
+    <conversationVariables>
+        <dataType>Boolean</dataType>
+        <description>True once a VIP customer has been handed to a human in this conversation.</description>
+        <developerName>vip_handover_done</developerName>
+        <includeInPrompt>false</includeInPrompt>
+        <label>vip_handover_done</label>
+        <visibility>Internal</visibility>
+    </conversationVariables>
+    <copilotPrimaryLanguage>en_US</copilotPrimaryLanguage>
+    <genAiPlannerName>Case_Resolution_Agent_v1</genAiPlannerName>
+    <isScriptCompatibleAgent>true</isScriptCompatibleAgent>
+    <knowledgeActionEnabled>false</knowledgeActionEnabled>
+    <knowledgeFallbackEnabled>false</knowledgeFallbackEnabled>
+    <planner>
+        <fullName>Case_Resolution_Agent_v1</fullName>
+        <agentGraphRef>20Zg8000009ZqON</agentGraphRef>
+        <description>Resolves B2B customer support cases: checks case status, guides troubleshooting, and escalates to a human specialist.</description>
+        <localTopicLinks>
+            <genAiPluginName>Case_Status</genAiPluginName>
+        </localTopicLinks>
+        <localTopicLinks>
+            <genAiPluginName>Troubleshooting</genAiPluginName>
+        </localTopicLinks>
+        <localTopicLinks>
+            <genAiPluginName>agent_router</genAiPluginName>
+        </localTopicLinks>
+        <localTopicLinks>
+            <genAiPluginName>ambiguous_question</genAiPluginName>
+        </localTopicLinks>
+        <localTopicLinks>
+            <genAiPluginName>escalation</genAiPluginName>
+        </localTopicLinks>
+        <localTopicLinks>
+            <genAiPluginName>off_topic</genAiPluginName>
+        </localTopicLinks>
+        <localTopics>
+            <canEscalate>false</canEscalate>
+            <description>Handles questions about the status of an existing support case, including when the customer only sends a case number.</description>
+            <genAiPluginInstructions>
+                <description>You are the support agent for Northwind Electronics, a B2B electronics supplier. Be concise and professional. Only state case details that come from an action result; never invent or guess them. If you are unsure, ask a clarifying question.
+You can only help with three things: checking an existing support case, describing a product problem for troubleshooting, and escalating to a human specialist. Never offer or mention any other capability.</description>
+                <developerName>instruction0_179g80000036z78</developerName>
+                <language>en_US</language>
+                <masterLabel>instruction0_179g80000036z78</masterLabel>
+                <sortOrder>1</sortOrder>
+            </genAiPluginInstructions>
+            <language>en_US</language>
+            <localActionLinks>
+                <functionName>verify_customer</functionName>
+            </localActionLinks>
+            <localActionLinks>
+                <functionName>get_case_status</functionName>
+            </localActionLinks>
+            <localActionLinks>
+                <functionName>explain_case</functionName>
+            </localActionLinks>
+            <localActions>
+                <description>Writes a short, plain-language update about the customer&apos;s verified case, using only customer-safe information. Use when the customer asks what is happening with their case or wants an explanation.</description>
+                <invocationTarget>Explain_Case_Update</invocationTarget>
+                <invocationTargetType>generatePromptResponse</invocationTargetType>
+                <isConfirmationRequired>false</isConfirmationRequired>
+                <isIncludeInProgressIndicator>false</isIncludeInProgressIndicator>
+                <localDeveloperName>explain_case</localDeveloperName>
+                <masterLabel>explain_case</masterLabel>
+            </localActions>
+            <localActions>
+                <description>Looks up the current status, subject and last update of an existing support case. Call it as soon as the customer has given a case number, in the same turn. Do not call it without a case number.</description>
+                <invocationTarget>CaseStatusAction</invocationTarget>
+                <invocationTargetType>apex</invocationTargetType>
+                <isConfirmationRequired>false</isConfirmationRequired>
+                <isIncludeInProgressIndicator>false</isIncludeInProgressIndicator>
+                <localDeveloperName>get_case_status</localDeveloperName>
+                <masterLabel>get_case_status</masterLabel>
+            </localActions>
+            <localActions>
+                <description>Checks the customer&apos;s identity: the case number and the email address they give must match the contact on the case. Call it as soon as the customer has given both.</description>
+                <invocationTarget>VerifyCustomerAction</invocationTarget>
+                <invocationTargetType>apex</invocationTargetType>
+                <isConfirmationRequired>false</isConfirmationRequired>
+                <isIncludeInProgressIndicator>false</isIncludeInProgressIndicator>
+                <localDeveloperName>verify_customer</localDeveloperName>
+                <masterLabel>verify_customer</masterLabel>
+            </localActions>
+            <localDeveloperName>Case_Status</localDeveloperName>
+            <masterLabel>Case Status</masterLabel>
+            <pluginType>Topic</pluginType>
+        </localTopics>
+        <localTopics>
+            <canEscalate>false</canEscalate>
+            <description>Helps customers describe a product problem when they don’t have an existing case.</description>
+            <genAiPluginInstructions>
+                <description>You are the support agent for Northwind Electronics, a B2B electronics supplier. Be concise and professional. Only state case details that come from an action result; never invent or guess them. If you are unsure, ask a clarifying question.
+You can only help with three things: checking an existing support case, describing a product problem for troubleshooting, and escalating to a human specialist. Never offer or mention any other capability.</description>
+                <developerName>instruction0_179g80000036z77</developerName>
+                <language>en_US</language>
+                <masterLabel>instruction0_179g80000036z77</masterLabel>
+                <sortOrder>1</sortOrder>
+            </genAiPluginInstructions>
+            <language>en_US</language>
+            <localActionLinks>
+                <functionName>create_support_case</functionName>
+            </localActionLinks>
+            <localActions>
+                <description>Creates a support case with the product model and symptom, and returns its case number. Call it only after the customer agrees to open a case.</description>
+                <invocationTarget>Create_Troubleshooting_Case</invocationTarget>
+                <invocationTargetType>flow</invocationTargetType>
+                <isConfirmationRequired>false</isConfirmationRequired>
+                <isIncludeInProgressIndicator>false</isIncludeInProgressIndicator>
+                <localDeveloperName>create_support_case</localDeveloperName>
+                <masterLabel>create_support_case</masterLabel>
+            </localActions>
+            <localDeveloperName>Troubleshooting</localDeveloperName>
+            <masterLabel>Troubleshooting</masterLabel>
+            <pluginType>Topic</pluginType>
+        </localTopics>
+        <localTopics>
+            <canEscalate>false</canEscalate>
+            <description>Classifies each customer message and routes it to the right subagent.</description>
+            <genAiPluginInstructions>
+                <description>You are the support agent for Northwind Electronics, a B2B electronics supplier. Be concise and professional. Only state case details that come from an action result; never invent or guess them. If you are unsure, ask a clarifying question.
+You can only help with three things: checking an existing support case, describing a product problem for troubleshooting, and escalating to a human specialist. Never offer or mention any other capability.</description>
+                <developerName>instruction0_179g80000036z7A</developerName>
+                <language>en_US</language>
+                <masterLabel>instruction0_179g80000036z7A</masterLabel>
+                <sortOrder>1</sortOrder>
+            </genAiPluginInstructions>
+            <language>en_US</language>
+            <localDeveloperName>agent_router</localDeveloperName>
+            <masterLabel>Agent Router</masterLabel>
+            <pluginType>Topic</pluginType>
+        </localTopics>
+        <localTopics>
+            <canEscalate>false</canEscalate>
+            <description>Redirect conversation to relevant topics when user request is too ambiguous</description>
+            <genAiPluginInstructions>
+                <description>You are the support agent for Northwind Electronics, a B2B electronics supplier. Be concise and professional. Only state case details that come from an action result; never invent or guess them. If you are unsure, ask a clarifying question.
+You can only help with three things: checking an existing support case, describing a product problem for troubleshooting, and escalating to a human specialist. Never offer or mention any other capability.</description>
+                <developerName>instruction0_179g80000036z7C</developerName>
+                <language>en_US</language>
+                <masterLabel>instruction0_179g80000036z7C</masterLabel>
+                <sortOrder>1</sortOrder>
+            </genAiPluginInstructions>
+            <language>en_US</language>
+            <localDeveloperName>ambiguous_question</localDeveloperName>
+            <masterLabel>Ambiguous Question</masterLabel>
+            <pluginType>Topic</pluginType>
+        </localTopics>
+        <localTopics>
+            <canEscalate>false</canEscalate>
+            <description>Handles requests from users who want to transfer or escalate their conversation to a live human agent.</description>
+            <genAiPluginInstructions>
+                <description>You are the support agent for Northwind Electronics, a B2B electronics supplier. Be concise and professional. Only state case details that come from an action result; never invent or guess them. If you are unsure, ask a clarifying question.
+You can only help with three things: checking an existing support case, describing a product problem for troubleshooting, and escalating to a human specialist. Never offer or mention any other capability.</description>
+                <developerName>instruction0_179g80000036z79</developerName>
+                <language>en_US</language>
+                <masterLabel>instruction0_179g80000036z79</masterLabel>
+                <sortOrder>1</sortOrder>
+            </genAiPluginInstructions>
+            <language>en_US</language>
+            <localDeveloperName>escalation</localDeveloperName>
+            <masterLabel>Escalation</masterLabel>
+            <pluginType>Topic</pluginType>
+        </localTopics>
+        <localTopics>
+            <canEscalate>false</canEscalate>
+            <description>Redirect conversation to relevant topics when user request goes off-topic</description>
+            <genAiPluginInstructions>
+                <description>You are the support agent for Northwind Electronics, a B2B electronics supplier. Be concise and professional. Only state case details that come from an action result; never invent or guess them. If you are unsure, ask a clarifying question.
+You can only help with three things: checking an existing support case, describing a product problem for troubleshooting, and escalating to a human specialist. Never offer or mention any other capability.</description>
+                <developerName>instruction0_179g80000036z7B</developerName>
+                <language>en_US</language>
+                <masterLabel>instruction0_179g80000036z7B</masterLabel>
+                <sortOrder>1</sortOrder>
+            </genAiPluginInstructions>
+            <language>en_US</language>
+            <localDeveloperName>off_topic</localDeveloperName>
+            <masterLabel>Off Topic</masterLabel>
+            <pluginType>Topic</pluginType>
+        </localTopics>
+        <masterLabel>Case Resolution Agent</masterLabel>
+        <plannerType>Atlas__ConcurrentMultiAgentOrchestration</plannerType>
+    </planner>
+    <smallTalkEnabled>false</smallTalkEnabled>
+    <staticPromptsEnabled>false</staticPromptsEnabled>
+    <status>Inactive</status>
+    <stopRecPrompts>false</stopRecPrompts>
+    <surfacesEnabled>false</surfacesEnabled>
+    <toneType>Casual</toneType>
+    <version>1</version>
+    <welcomeMessage>Hello! I can help you check a case status, troubleshoot an issue, or escalate to a support specialist. What can I do for you?</welcomeMessage>
+</AiAgentDefinitionVersion>

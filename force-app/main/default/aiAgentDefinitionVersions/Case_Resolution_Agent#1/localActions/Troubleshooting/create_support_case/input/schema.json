@@ -1,0 +1,21 @@
+{
+  "required" : [ "productModel", "symptom" ],
+  "unevaluatedProperties" : false,
+  "properties" : {
+    "productModel" : {
+      "title" : "productModel",
+      "description" : "The product model the customer has a problem with, for example X200 Pro.",
+      "lightning:type" : "lightning__textType",
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : false
+    },
+    "symptom" : {
+      "title" : "symptom",
+      "description" : "A short description of what goes wrong.",
+      "lightning:type" : "lightning__textType",
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : false
+    }
+  },
+  "lightning:type" : "lightning__objectType"
+}
